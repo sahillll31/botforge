@@ -127,17 +127,61 @@ def build(
         raise typer.Exit(1)
     llm = get_llm()
     chunks = store.load_chunks(bot_id)
-    console.print(f"Designing and building '{bot_id}' from {len(chunks)} chunks...\n")
+    console.print(f"Designing, building, and self-testing '{bot_id}' from {len(chunks)} chunks...\n")
     graph = make_graph(store, llm)
     result = graph.invoke({"bot_id": bot_id, "chunks": chunks, "revision": 0})
     bot = result["bot"]
+    report = result["report"]
     store.save_bot(bot_id, bot)
+    store.save_report(bot_id, report)
     spec = result["spec"]
-    console.print(Panel.fit(bot["system_prompt"], title=f"system prompt v{bot['system_prompt_version']}"))
     console.print(f"[green]Business:[/green] {bot['business_name']} ({bot['business_type']})")
     console.print(f"[green]Intents:[/green] {', '.join(bot['intents'])}")
-    console.print(f"[green]Golden questions:[/green] {len(spec['golden_questions'])}")
-    console.print(f"[green]Saved:[/green] data/{bot_id}/bot.json")
+    console.print(f"[green]System prompt version:[/green] v{bot['system_prompt_version']}")
+    _print_report(console, report, store, bot_id)
+
+
+@app.command()
+def report(
+    bot_id: str = typer.Argument(..., help="Bot id whose latest test report to show."),
+) -> None:
+    """Show the latest self-test report for a bot."""
+    from rich.console import Console
+    from rich.table import Table
+
+    from botforge.storage import BotStore
+
+    console = Console()
+    store = BotStore()
+    if not store.exists(bot_id):
+        console.print(f"[red]No bot '{bot_id}'.[/red]")
+        raise typer.Exit(1)
+    _print_report(console, store.load_report(bot_id), store, bot_id, show_answers=False)
+
+
+def _print_report(console, report: dict, store, bot_id: str, show_answers: bool = True) -> None:
+    from rich.table import Table
+
+    status = "[green]ALL GATES PASSED[/green]" if all(report["gates"].values()) else "[red]GATES FAILED[/red]"
+    console.print(
+        f"\n[bold]Test report[/bold] (revision {report['revision']}): {report['passed']}/{report['total']} passed - {status}"
+    )
+    table = Table(title="Gates")
+    table.add_column("gate")
+    table.add_column("status")
+    for gate, ok in report["gates"].items():
+        table.add_row(gate, "[green]pass[/green]" if ok else "[red]fail[/red]")
+    console.print(table)
+    if report.get("diagnoses"):
+        console.print("[red]Failures:[/red]")
+        for d in report["diagnoses"]:
+            console.print(f"  - {d}")
+    if show_answers:
+        for r in report["results"]:
+            mark = "[green]PASS[/green]" if r["passed"] else "[red]FAIL[/red]"
+            console.print(f"  {mark} [{r['category']}] {r['question']}")
+            console.print(f"      -> {r['answer'][:120]}" + (f" [dim]({r['reason']})[/dim]" if r["reason"] else ""))
+    console.print(f"[dim]report saved: data/{bot_id}/test_report.json[/dim]")
 
 
 def _slugify(name: str) -> str:

@@ -26,6 +26,7 @@ class OllamaProvider(Provider):
         temperature: float | None = None,
         max_output_tokens: int | None = None,
         json_mode: bool = False,
+        schema=None,
     ) -> LLMResponse:
         import httpx
 

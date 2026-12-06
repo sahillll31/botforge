@@ -45,6 +45,7 @@ class Provider(ABC):
         temperature: float | None = None,
         max_output_tokens: int | None = None,
         json_mode: bool = False,
+        schema: type[BaseModel] | None = None,
     ) -> LLMResponse: ...
 
     @abstractmethod
@@ -104,6 +105,7 @@ class LLMClient:
         max_output_tokens: int | None = None,
         cache: bool = False,
         json_mode: bool = False,
+        schema: type[BaseModel] | None = None,
     ) -> LLMResponse:
         if cache:
             key = _cache_key(messages, tools, model, temperature)
@@ -117,6 +119,7 @@ class LLMClient:
             temperature=temperature,
             max_output_tokens=max_output_tokens,
             json_mode=json_mode,
+            schema=schema,
         )
         if cache:
             self._cache[key] = response
@@ -144,7 +147,9 @@ class LLMClient:
         attempt_messages = list(messages)
         last_error: Exception | None = None
         for _ in range(max_attempts):
-            response = self.complete(attempt_messages, model=model, temperature=temperature, json_mode=True)
+            response = self.complete(
+                attempt_messages, model=model, temperature=temperature, json_mode=True, schema=schema
+            )
             if response.text is None:
                 last_error = ValueError("empty response")
                 attempt_messages = attempt_messages + [Message(role="user", content="Return only the JSON object.")]
@@ -187,15 +192,20 @@ def _cache_key(
 
 
 def _extract_json(text: str) -> dict:
-    """Parse JSON from a response that may be wrapped in ```json fences."""
+    """Parse JSON from a response that may have fences or trailing text."""
     stripped = text.strip()
     if stripped.startswith("```"):
         stripped = stripped.split("\n", 1)[1] if "\n" in stripped else stripped
         if stripped.endswith("```"):
             stripped = stripped[:-3]
         stripped = stripped.strip()
-    if stripped.startswith("{"):
-        return json.loads(stripped)
+    decoder = json.JSONDecoder()
+    try:
+        obj, _ = decoder.raw_decode(stripped)
+        if isinstance(obj, dict):
+            return obj
+    except json.JSONDecodeError:
+        pass
     start, end = stripped.find("{"), stripped.rfind("}")
     if start != -1 and end > start:
         return json.loads(stripped[start : end + 1])

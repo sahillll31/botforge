@@ -31,6 +31,7 @@ class GeminiProvider(Provider):
         temperature: float | None = None,
         max_output_tokens: int | None = None,
         json_mode: bool = False,
+        schema=None,
     ) -> LLMResponse:
         from google.genai import types
 
@@ -43,7 +44,10 @@ class GeminiProvider(Provider):
             config["temperature"] = temperature
         if max_output_tokens is not None:
             config["max_output_tokens"] = max_output_tokens
-        if json_mode:
+        if schema is not None:
+            config["response_mime_type"] = "application/json"
+            config["response_schema"] = _clean_schema(schema)
+        elif json_mode:
             config["response_mime_type"] = "application/json"
         if tools:
             config["tools"] = [
@@ -99,6 +103,28 @@ class GeminiProvider(Provider):
         return [list(e.values) for e in response.embeddings]
 
 
+def _clean_schema(schema) -> dict:
+    """Pydantic -> flat JSON schema Gemini Developer API accepts (no additionalProperties, no $ref)."""
+    js = schema.model_json_schema()
+    defs = js.pop("$defs", {})
+
+    def resolve(node):
+        if isinstance(node, dict):
+            if "$ref" in node:
+                name = node["$ref"].split("/")[-1]
+                return resolve(defs.get(name, {}))
+            return {
+                k: resolve(v)
+                for k, v in node.items()
+                if k not in {"additionalProperties", "title", "default"}
+            }
+        if isinstance(node, list):
+            return [resolve(item) for item in node]
+        return node
+
+    return resolve(js)
+
+
 def _to_content(message: Message):
     from google.genai import types
 
@@ -142,6 +168,14 @@ def _parse_response(response) -> LLMResponse:
                         arguments=dict(part.function_call.args or {}),
                     )
                 )
+    parsed = getattr(response, "parsed", None)
+    if parsed is not None and not any(t.name for t in tool_calls):
+        import json
+
+        if hasattr(parsed, "model_dump"):
+            text_chunks = [json.dumps(parsed.model_dump(), ensure_ascii=False)]
+        elif isinstance(parsed, (dict, list)):
+            text_chunks = [json.dumps(parsed, ensure_ascii=False)]
     usage_meta = response.usage_metadata
     usage = Usage(
         input_tokens=usage_meta.prompt_token_count or 0,

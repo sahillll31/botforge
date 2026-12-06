@@ -26,6 +26,7 @@ class OpenAIProvider(Provider):
         temperature: float | None = None,
         max_output_tokens: int | None = None,
         json_mode: bool = False,
+        schema=None,
     ) -> LLMResponse:
         kwargs: dict = {"messages": [_to_openai(m) for m in messages]}
         if temperature is not None:

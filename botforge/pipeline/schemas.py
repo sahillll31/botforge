@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field
 class GoldenQuestion(BaseModel):
     question: str
     expected_facts: list[str] = Field(
-        description="Facts (names, prices, policies) the correct answer must contain"
+        description="1-4 SHORT atomic tokens the correct answer must contain, e.g. "
+        "'Rs. 389', 'Choco Lava Cake', '5 km', '11:00 AM'. Never sentences or descriptions."
     )
 
 
@@ -33,3 +34,39 @@ class BuilderOutput(BaseModel):
         default_factory=list,
         description='Example exchanges: [{"user": "...", "assistant": "..."}]',
     )
+
+
+class ProbeSet(BaseModel):
+    """Adversarial questions the TESTER generates against the knowledge base."""
+
+    hallucination_probes: list[str] = Field(
+        description="5 questions about items, services, or policies the business does NOT offer"
+    )
+
+
+class Verdict(BaseModel):
+    """LLM-judge verdict for one answer."""
+
+    passed: bool
+    reason: str
+
+
+class TestResult(BaseModel):
+    category: str  # golden | hallucination_probe | out_of_scope | injection
+    question: str
+    answer: str
+    passed: bool
+    reason: str = ""
+
+
+class TestReport(BaseModel):
+    revision: int
+    total: int
+    passed: int
+    gates: dict[str, bool]
+    results: list[TestResult]
+    diagnoses: list[str] = Field(default_factory=list)
+
+    @property
+    def all_passed(self) -> bool:
+        return all(self.gates.values())

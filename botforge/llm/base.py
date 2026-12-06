@@ -19,7 +19,7 @@ from pydantic import BaseModel, ValidationError
 from botforge.llm.schemas import LLMResponse, Message, ToolDef
 
 DEFAULT_MODELS = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "openai": "gpt-5-mini",
     "ollama": "qwen3.5:9b",
 }

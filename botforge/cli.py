@@ -66,6 +66,48 @@ def create(
     console.print(f"[green]Saved {len(chunks)} chunks to data/{resolved_id}/[/green]")
 
 
+@app.command()
+def chat(
+    bot_id: str = typer.Argument(..., help="Bot id to chat with."),
+    show_citations: bool = typer.Option(True, "--citations/--no-citations"),
+) -> None:
+    """Chat with a bot in the terminal (type 'exit' to quit)."""
+    from rich.console import Console
+
+    from botforge.bot.runtime import ChatBot
+    from botforge.llm.schemas import Message
+    from botforge.storage import BotStore
+
+    console = Console()
+    store = BotStore()
+    if not store.exists(bot_id):
+        console.print(f"[red]No bot '{bot_id}'. Run 'botforge create' first.[/red]")
+        raise typer.Exit(1)
+    bot = ChatBot(bot_id, store=store)
+    console.print(f"[bold green]{bot.name}[/bold green] is online. Type 'exit' to quit.\n")
+    history: list[Message] = []
+    while True:
+        try:
+            user_input = console.input("[bold cyan]you >[/bold cyan] ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not user_input:
+            continue
+        if user_input.lower() in {"exit", "quit"}:
+            break
+        reply = bot.reply(user_input, history=history)
+        console.print(f"[bold green]{bot.name} >[/bold green] {reply.text}")
+        if show_citations and reply.citations:
+            console.print(
+                "  [dim]sources: " + ", ".join(c["id"] for c in reply.citations[:3]) + "[/dim]"
+            )
+        history.extend(
+            [Message(role="user", content=user_input), Message(role="assistant", content=reply.text)]
+        )
+        history[:] = history[-12:]
+    console.print("\n[dim]bye![/dim]")
+
+
 def _slugify(name: str) -> str:
     import re
 

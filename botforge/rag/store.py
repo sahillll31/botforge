@@ -15,7 +15,7 @@ class VectorStore:
         self._store = store
         client = chromadb.PersistentClient(path=str(store.chroma_dir(bot_id)))
         self._collection = client.get_or_create_collection(
-            "kb", metadata={"hnsw:space": "cosine"}
+            "botforge-kb", metadata={"hnsw:space": "cosine"}
         )
 
     def count(self) -> int:

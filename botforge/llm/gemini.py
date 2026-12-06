@@ -11,6 +11,7 @@ from botforge.llm.schemas import LLMResponse, Message, ToolCall, ToolDef, Usage
 
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIMENSIONS = 768
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 class GeminiProvider(Provider):
@@ -58,7 +59,7 @@ class GeminiProvider(Provider):
                 )
             ]
         response = self._client.models.generate_content(
-            model=model or "gemini-2.5-flash",
+            model=model or DEFAULT_MODEL,
             contents=contents,
             config=types.GenerateContentConfig(**config),
         )
@@ -80,7 +81,7 @@ class GeminiProvider(Provider):
         if temperature is not None:
             config["temperature"] = temperature
         for chunk in self._client.models.generate_content_stream(
-            model=model or "gemini-2.5-flash",
+            model=model or DEFAULT_MODEL,
             contents=contents,
             config=types.GenerateContentConfig(**config),
         ):

@@ -1,16 +1,75 @@
 @import "tailwindcss";
 
+/* ============================================================
+   BotForge design tokens — the only place raw values live.
+   Tailwind v4 @theme maps tokens into utilities; :root exposes
+   the semantic vars used by hand-written component classes.
+   ============================================================ */
 @theme {
-  --color-canvas: #030303;
-  --color-surface: #0d0b09;
-  --color-line: #2a241d;
-  --color-ink: #f4efe7;
-  --color-ink-2: #b3a897;
-  --color-ink-3: #7d7365;
+  /* palette */
+  --color-canvas: #060505;
+  --color-surface: #14100d;
+  --color-surface-2: #1c1712;
+  --color-line: #2e2620;
+  --color-line-strong: #4a3e33;
+  --color-ink: #f2ede5;
+  --color-ink-2: #b0a596;
+  --color-ink-3: #857a6b;
   --color-ember: #ee6b2f;
   --color-ember-soft: #f0854f;
+  --color-ember-deep: #b5440f;
+  --color-ember-ink: #1d0d03;
+  --color-focus: #fff3ea;
+  --color-danger: #f2a5a5;
+  --color-success: #9ed2a4;
+
+  /* type scale */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: clamp(40px, 5vw, 56px);
+
   --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* radii — three, no more */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  /* elevation */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+
+:root {
+  /* spacing scale — 1/4/9 rhythm */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.35;
+  --leading-body: 1.65;
+
+  --t-fast: 120ms;
+  --t-med: 200ms;
+  --t-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --z-nav: 40;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-toast: 80;
 }
 
 html {
@@ -18,54 +77,114 @@ html {
 }
 
 body {
-  background: #030303;
+  background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(238, 107, 47, 0.3);
+  background: rgba(238, 107, 47, 0.32);
 }
 
-/* glass surfaces */
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 32px rgba(0, 0, 0, 0.45);
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
-.glass-strong {
-  background: rgba(20, 16, 12, 0.72);
-  backdrop-filter: blur(24px) saturate(1.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 40px rgba(0, 0, 0, 0.6);
+
+/* ---------- surfaces (disciplined: glass is rare) ---------- */
+.surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-md);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--color-surface-2);
+  }
 }
 .glass-hover {
-  transition: border-color 0.25s ease-out, background 0.25s ease-out, transform 0.25s ease-out;
+  transition:
+    border-color var(--t-med) var(--ease),
+    transform var(--t-med) var(--ease);
 }
 .glass-hover:hover {
   border-color: rgba(238, 107, 47, 0.45);
-  background: rgba(238, 107, 47, 0.06);
   transform: translateY(-2px);
-}
-.ember-glow {
-  box-shadow: 0 0 60px -12px rgba(238, 107, 47, 0.4);
 }
 .code-block {
   background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-md);
 }
-.grain::after {
+.ember-glow:focus-visible,
+.ember-glow[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--color-focus), 0 0 24px rgba(238, 107, 47, 0.45);
+}
+
+/* ---------- effects ---------- */
+.grain::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.35;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 26px 26px;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 500ms var(--ease),
+    transform 500ms var(--ease);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+.marquee-track {
+  display: flex;
+  gap: var(--s-6);
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
 }

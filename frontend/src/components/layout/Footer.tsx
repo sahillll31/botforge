@@ -1,77 +1,96 @@
 import { Link } from 'react-router-dom'
 
+const COLUMNS: { title: string; links: { to: string; label: string }[] }[] = [
+  {
+    title: 'Product',
+    links: [
+      { to: '/features', label: 'Features' },
+      { to: '/pricing', label: 'Pricing' },
+      { to: '/app', label: 'Dashboard' },
+      { to: '/demo', label: 'Live demo' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { to: '/docs', label: 'Docs' },
+      { to: '/changelog', label: 'Changelog' },
+      { to: '/blog', label: 'Blog' },
+      { to: '/customers', label: 'Customers' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { to: '/about', label: 'About' },
+      { to: '/contact', label: 'Contact' },
+      {
+        to: 'https://github.com/sahillll31/trainchat',
+        label: 'GitHub',
+      },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { to: '/privacy', label: 'Privacy' },
+      { to: '/terms', label: 'Terms' },
+      { to: '/styleguide', label: 'Styleguide' },
+    ],
+  },
+]
+
 export default function Footer() {
   return (
     <footer className="relative mt-24 px-6 pb-10">
-      <div className="glass mx-auto max-w-5xl rounded-3xl p-8 sm:p-10">
-        <div className="grid gap-10 sm:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="surface-card mx-auto max-w-5xl p-8 sm:p-10">
+        <div className="grid gap-10 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="#ee6b2f" />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-ember">
+                <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor" />
               </svg>
               BotForge
             </div>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-3">
-              An agentic chatbot factory. Feed it a business, get back a bot that refuses to
-              hallucinate.
+            <p className="mt-3 max-w-[240px] text-sm leading-relaxed text-ink-3">
+              Feed it a business, get back a chatbot that refuses to hallucinate.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2 font-mono text-[11px] text-ink-3">
-              {['python 3.14', 'langgraph', 'chromadb', 'fastapi', 'three.js'].map((t) => (
-                <span key={t} className="rounded-full border border-white/10 px-2.5 py-1">
-                  {t}
-                </span>
-              ))}
+          </div>
+          {COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h3 className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-3">
+                {col.title}
+              </h3>
+              {col.links.map((l) =>
+                l.to.startsWith('http') ? (
+                  <a
+                    key={l.label}
+                    href={l.to}
+                    target="_blank"
+                    rel="noopener"
+                    className="block py-1.5 text-sm text-ink-2 hover:text-ink"
+                  >
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link key={l.label} to={l.to} className="block py-1.5 text-sm text-ink-2 hover:text-ink">
+                    {l.label}
+                  </Link>
+                )
+              )}
             </div>
-          </div>
-          <div>
-            <h4 className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">
-              Project
-            </h4>
-            {[
-              { to: '/workflow', label: 'The pipeline' },
-              { to: '/demo', label: 'Live demo' },
-              { to: '/setup', label: 'Setup guide' },
-            ].map((l) => (
-              <Link key={l.to} to={l.to} className="block py-1.5 text-sm text-ink-2 hover:text-ink">
-                {l.label}
-              </Link>
-            ))}
-            <a
-              href="https://github.com/sahillll31/trainchat"
-              className="block py-1.5 text-sm text-ink-2 hover:text-ink"
-            >
-              GitHub
-            </a>
-          </div>
-          <div>
-            <h4 className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">
-              Proof
-            </h4>
-            <div className="space-y-2 text-sm text-ink-2">
-              <p>
-                <span className="font-mono text-ember-soft">21/21</span> gates passed
-              </p>
-              <p>
-                <span className="font-mono text-ember-soft">4</span> provider backends
-              </p>
-              <p>
-                <span className="font-mono text-ember-soft">~&#8377;0</span> per build
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-ink-3">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-xs text-ink-3">
           <span>
             Built by{' '}
-            <a
-              href="https://github.com/sahillll31"
-              className="text-ink-2 hover:text-ink"
-            >
+            <a href="https://github.com/sahillll31" className="text-ink-2 hover:text-ink">
               sahillll31
             </a>
           </span>
-          <span className="font-mono">MIT license · machine tested, not the fine-tuned kind</span>
+          <span>
+            MIT license · testimonials, customers, and plans are <strong>Demo data</strong>
+          </span>
         </div>
       </div>
     </footer>

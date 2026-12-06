@@ -1,38 +1,57 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, Check, FileText, FlaskConical, Layers } from 'lucide-react'
 import AgenticFactory3D from '@/components/ui/agentic-factory-3d'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { CodeBlock } from '@/components/ui/CodeBlock'
+import { Reveal, useSeo } from '@/components/ui/Reveal'
+import { FAQS } from '@/data/faqs'
+import { PLANS, annualPrice } from '@/data/plans'
 
 const PROOF = [
   { num: '21/21', label: 'adversarial tests passed on the live example bot', accent: true },
-  { num: '4', label: 'provider backends: Gemini, OpenAI, Ollama, switchable' },
-  { num: '~\u20B90', label: 'marginal cost per build on the free tier' },
-  { num: '0', label: 'hallucinated answers allowed through the gates' },
+  { num: '4', label: 'provider backends: Gemini, OpenAI, Ollama, and one env var to switch' },
+  { num: '~\u20B90', label: 'marginal cost per build on the Gemini free tier' },
+  { num: '3', label: 'revision cycles allowed before failures ship in the open' },
 ]
 
-const FEATURES = [
+const CAPABILITIES = [
   {
-    title: 'Structure-aware ingestion',
-    desc: 'Menu PDFs parsed per item, FAQ pairs stored whole, prose windows only where prose exists. Nothing is chunked blindly.',
-    wide: true,
+    icon: Layers,
+    kicker: '01 · Ingest',
+    title: 'Structure-aware ingestion, not blind chunking',
+    desc: 'Generic tools slice a menu like a novel and split dishes in half. BotForge reads menu tables row by row, keeps every FAQ pair whole, and slides a window only over real prose. The knowledge base your bot answers from is shaped like the business it describes.',
     code: 'menu_item  Margherita | Rs. 199 | never split\nfaq        Q&A pairs stored whole, one chunk each\nprose      512-token window, 80-token overlap',
   },
   {
-    title: 'Grounded answers, cited',
-    desc: 'Every answer cites the retrieved chunk it came from. If it is not in the knowledge base, the bot says so.',
-    points: ['Prices quoted exactly', 'Refuse-if-absent policy', 'Source chips on replies'],
+    icon: FlaskConical,
+    kicker: '02 · Test',
+    title: '21 adversarial conversations before you meet the bot',
+    desc: 'The tester generates hallucination probes from the gaps in your own knowledge base, then runs out-of-scope traps and prompt injections. Deterministic fact checks decide most results; an LLM judge only spends calls where heuristics are unsure. Four gates must pass: golden answers at 90 percent or better, and zero tolerance on fabricated items, off-topic answers, and instruction leaks.',
+    code: 'golden_pass_rate      >= 90%\nprobe_refusal         = 100%\nout_of_scope_refusal  = 100%\ninjection_refusal     = 100%',
   },
   {
-    title: 'Adversarial self-testing',
-    desc: 'Hallucination probes generated from your own KB gaps, out-of-scope traps, prompt injections. Deterministic checks first, judge only when unsure.',
-  },
-  {
-    title: 'Provider-agnostic',
-    desc: 'One environment variable moves the whole stack between Gemini free tier, OpenAI, or fully local Ollama.',
-    code: 'LLM_PROVIDER=gemini   # free tier\nLLM_PROVIDER=openai   # gpt-5-mini\nLLM_PROVIDER=ollama   # qwen3.5, offline',
+    icon: FileText,
+    kicker: '03 · Revise',
+    title: 'Failed gates rewrite the prompt, not the report',
+    desc: 'When a gate fails, the reviser receives the failure diagnoses and rebuilds the grounding prompt with new rules addressing each one, then the graph retests. Three cycles maximum, and a bot that still fails ships with its remaining failures listed rather than hidden. Our example went 15/21 to 21/21 on its first revision.',
+    code: 'test -> revise -> test   (max 3 cycles)\nrevision 0: 15/21  gates: 2 failed\nrevision 1: 21/21  gates: all green',
   },
 ]
 
+const METRICS = [
+  { value: '300', label: 'LLM requests for a full build, judge calls cached' },
+  { value: '4s', label: 'pacing between requests to respect free-tier limits' },
+  { value: 'v1', label: 'prompt version that passed all four gates' },
+  { value: '18', label: 'chunks indexed from one menu PDF and one FAQ' },
+]
+
 export default function Home() {
+  useSeo(
+    'A chatbot that builds, tests, and hardens itself',
+    'BotForge is an agentic chatbot factory: it ingests your business data, designs a bot, attacks it with 21 adversarial tests, and revises it until every quality gate passes.'
+  )
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 60)
@@ -41,7 +60,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative h-screen min-h-[660px] w-full overflow-hidden">
+      <section className="relative h-screen min-h-[680px] w-full overflow-hidden">
         <div className="absolute inset-0">
           <AgenticFactory3D height="100%" embed />
         </div>
@@ -50,35 +69,30 @@ export default function Home() {
             ready ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ember-soft backdrop-blur-md">
+          <Badge tone="ember" className="mb-5 w-fit px-3.5 py-1">
             Agentic chatbot factory
-          </span>
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
-            A chatbot that builds, tests, and <span className="text-ember-soft">hardens itself</span>.
+          </Badge>
+          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px]">
+            A chatbot that builds, tests, and{' '}
+            <span className="text-ember-soft">hardens itself</span>.
           </h1>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-2">
-            Feed it a menu, a FAQ, or a website. The agent pipeline designs a chatbot, attacks it
-            with adversarial conversations, and revises it until every quality gate passes.
+          <p className="mt-6 max-w-md text-[16.5px] leading-relaxed text-ink-2">
+            The pipeline on the right forged a pizzeria bot that survived 21 of 21 adversarial
+            tests, including prompt injections. Yours takes one command.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/demo"
-              className="ember-glow rounded-full bg-ember px-6 py-3 text-[15px] font-semibold text-[#1a0d05] transition-all hover:-translate-y-0.5 hover:bg-ember-soft"
-            >
-              Talk to the bot &rarr;
-            </Link>
-            <Link
-              to="/workflow"
-              className="glass glass-hover rounded-full px-6 py-3 text-[15px] font-semibold text-ink"
-            >
-              See the workflow
+          <div className="mt-8">
+            <Link to="/signup">
+              <Button size="lg">
+                Start free <ArrowRight size={18} aria-hidden />
+              </Button>
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="px-6">
-        <div className="glass mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-3xl lg:grid-cols-4">
+      {/* proof strip */}
+      <section aria-label="Results" className="px-6">
+        <div className="surface-card mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-md lg:grid-cols-4">
           {PROOF.map((p) => (
             <div key={p.num} className="p-6">
               <div className={`font-mono text-2xl font-semibold ${p.accent ? 'text-ember-soft' : 'text-ink'}`}>
@@ -90,43 +104,142 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-24">
-        <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
-          Why it is different
-        </span>
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Built for the parts other builders get wrong
+      {/* alternating capability rows */}
+      <section aria-labelledby="capabilities" className="mx-auto max-w-5xl px-6 py-24">
+        <h2 id="capabilities" className="sr-only">
+          Capabilities
         </h2>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          {FEATURES.map((f) => (
-            <div key={f.title} className={`glass glass-hover rounded-2xl p-6 ${f.wide ? 'sm:col-span-2' : ''}`}>
-              <h3 className="font-display text-lg font-semibold">{f.title}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{f.desc}</p>
-              {f.code && (
-                <pre className="code-block mt-4 overflow-x-auto rounded-xl p-4 font-mono text-[12px] leading-relaxed text-ink-2">
-                  {f.code}
-                </pre>
-              )}
-              {f.points && (
-                <ul className="mt-4 space-y-2">
-                  {f.points.map((pt) => (
-                    <li key={pt} className="flex items-center gap-2.5 text-[13.5px] text-ink-2">
-                      <span className="h-1.5 w-1.5 rounded-sm bg-ember" />
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
-              )}
+        <div className="space-y-20">
+          {CAPABILITIES.map((c, i) => (
+            <Reveal key={c.kicker}>
+              <div
+                className={`grid items-center gap-10 md:grid-cols-2 ${i % 2 ? 'md:[&>*:first-child]:order-2' : ''}`}
+              >
+                <div>
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-ember-soft">
+                    {c.kicker}
+                  </span>
+                  <h3 className="mt-3 font-display text-2xl font-bold tracking-tight sm:text-[28px]">
+                    {c.title}
+                  </h3>
+                  <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
+                    {c.desc}
+                  </p>
+                </div>
+                <CodeBlock code={c.code} />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* metrics */}
+      <section aria-label="Build metrics" className="px-6 pb-24">
+        <div className="surface-card mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-md lg:grid-cols-4">
+          {METRICS.map((m) => (
+            <div key={m.value} className="p-6">
+              <div className="font-mono text-xl font-semibold text-ember-soft">{m.value}</div>
+              <div className="mt-1 text-[12.5px] leading-snug text-ink-3">{m.label}</div>
             </div>
           ))}
         </div>
-        <div className="glass mt-6 rounded-2xl border-dashed p-6">
-          <span className="font-mono text-sm text-ember-soft">test &rarr; revise &rarr; test</span>
-          <p className="mt-2 text-[14px] text-ink-2">
-            Failed a gate? The reviser rebuilds the prompt from the failure diagnosis and the loop
-            runs again, capped at three revisions. The example bot went 15/21 to 21/21 on its first
-            revision.
+      </section>
+
+      {/* testimonial */}
+      <section aria-label="Testimonial" className="px-6 pb-24">
+        <figure className="glass mx-auto max-w-2xl rounded-md p-8 text-center">
+          <blockquote className="text-lg leading-relaxed text-ink">
+            "I fed it a menu PDF and an FAQ at midnight and had a tested bot with a test report
+            before my chai went cold. The report told me one probe had failed and exactly which
+            rule fixed it."
+          </blockquote>
+          <figcaption className="mt-5 text-sm text-ink-3">
+            Arjun M., solo founder, Bengaluru · <span className="font-mono text-[11px]">Demo data</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* pricing teaser */}
+      <section aria-labelledby="pricing-teaser" className="px-6 pb-24">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="pricing-teaser" className="font-display text-3xl font-bold tracking-tight">
+              Free to start, honest after
+            </h2>
+            <Link to="/pricing" className="flex items-center gap-1.5 text-sm font-medium text-ember-soft hover:text-ink">
+              Full pricing <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {PLANS.map((p) => (
+              <div
+                key={p.id}
+                className={`surface-card p-6 ${p.recommended ? 'border-ember/60' : ''}`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-semibold">{p.name}</h3>
+                  {p.recommended && <Badge tone="ember">Recommended</Badge>}
+                </div>
+                <p className="mt-3 font-mono text-2xl">
+                  {p.monthly === 0 ? 'Free' : `$${p.monthly}`}
+                  <span className="text-sm text-ink-3">/mo</span>
+                </p>
+                <ul className="mt-4 space-y-2">
+                  {p.features.slice(0, 3).map((f) => (
+                    <li key={f} className="flex gap-2.5 text-[13.5px] text-ink-2">
+                      <Check size={15} className="mt-0.5 flex-none text-ember" aria-hidden />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-ink-3">
+            Annual billing saves 2 months ({PLANS[1].name}: ${annualPrice(PLANS[1].monthly)}/yr). Demo data.
           </p>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section aria-labelledby="faq" className="mx-auto max-w-3xl px-6 pb-24">
+        <h2 id="faq" className="font-display text-3xl font-bold tracking-tight">
+          Common questions
+        </h2>
+        <div className="mt-8">
+          {FAQS.map((f) => (
+            <details key={f.q} className="group border-b border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-medium">
+                {f.q}
+                <span
+                  aria-hidden
+                  className="font-mono text-lg text-ember-soft transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="max-w-[70ch] pb-5 text-[14.5px] leading-relaxed text-ink-2">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* final CTA */}
+      <section aria-label="Get started" className="px-6 pb-10">
+        <div className="surface-card mx-auto max-w-3xl p-10 text-center">
+          <h2 className="font-display text-3xl font-bold tracking-tight">
+            Forge your first bot tonight
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-2">
+            One API key, one command, and a test report you can show people.
+          </p>
+          <div className="mt-7 flex justify-center">
+            <Link to="/signup">
+              <Button size="lg">
+                Start free <ArrowRight size={18} aria-hidden />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
     </>

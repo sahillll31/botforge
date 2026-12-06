@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /styleguide
+Disallow: /app
+
+Sitemap: https://botforge.dev/sitemap.xml

@@ -108,6 +108,38 @@ def chat(
     console.print("\n[dim]bye![/dim]")
 
 
+@app.command()
+def build(
+    bot_id: str = typer.Argument(..., help="Bot id whose knowledge base to build from."),
+) -> None:
+    """Run the agent pipeline (designer + builder) to generate bot.json."""
+    from rich.console import Console
+    from rich.panel import Panel
+
+    from botforge.llm.base import get_llm
+    from botforge.pipeline.graph import make_graph
+    from botforge.storage import BotStore
+
+    console = Console()
+    store = BotStore()
+    if not store.exists(bot_id):
+        console.print(f"[red]No bot '{bot_id}'. Run 'botforge create' first.[/red]")
+        raise typer.Exit(1)
+    llm = get_llm()
+    chunks = store.load_chunks(bot_id)
+    console.print(f"Designing and building '{bot_id}' from {len(chunks)} chunks...\n")
+    graph = make_graph(store, llm)
+    result = graph.invoke({"bot_id": bot_id, "chunks": chunks, "revision": 0})
+    bot = result["bot"]
+    store.save_bot(bot_id, bot)
+    spec = result["spec"]
+    console.print(Panel.fit(bot["system_prompt"], title=f"system prompt v{bot['system_prompt_version']}"))
+    console.print(f"[green]Business:[/green] {bot['business_name']} ({bot['business_type']})")
+    console.print(f"[green]Intents:[/green] {', '.join(bot['intents'])}")
+    console.print(f"[green]Golden questions:[/green] {len(spec['golden_questions'])}")
+    console.print(f"[green]Saved:[/green] data/{bot_id}/bot.json")
+
+
 def _slugify(name: str) -> str:
     import re
 

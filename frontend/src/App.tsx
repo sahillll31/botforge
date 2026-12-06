@@ -4,7 +4,7 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { ToastProvider } from '@/components/ui/Toast'
 import Home from '@/pages/Home'
-import Pricing from '@/pages/Pricing'
+import Demo from '@/pages/Demo'
 import Blog from '@/pages/Blog'
 import BlogPost from '@/pages/BlogPost'
 import Styleguide from '@/pages/Styleguide'
@@ -69,7 +69,7 @@ export default function App() {
             <main id="main">
               <Routes>
                 <Route path="/" element={<Home />} />
-                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/demo" element={<Demo />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/styleguide" element={<Styleguide />} />

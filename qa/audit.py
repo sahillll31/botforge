@@ -23,7 +23,7 @@ SRC = FRONTEND / "src"
 
 ROUTES = [
     "/",
-    "/pricing",
+    "/demo",
     "/blog",
     "/blog/the-bot-that-tests-itself",
     "/blog/why-we-never-chunk-faq-pairs",

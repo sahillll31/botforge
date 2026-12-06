@@ -5,9 +5,9 @@ const COLUMNS: { title: string; links: { to: string; label: string }[] }[] = [
     title: 'Product',
     links: [
       { to: '/features', label: 'Features' },
-      { to: '/pricing', label: 'Pricing' },
+      { to: '/demo', label: 'Interactive demo' },
       { to: '/app', label: 'Dashboard' },
-      { to: '/demo', label: 'Live demo' },
+      { to: '/setup', label: 'Setup guide' },
     ],
   },
   {

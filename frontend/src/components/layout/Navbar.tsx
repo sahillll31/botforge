@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 
 const LINKS = [
   { to: '/features', label: 'Features' },
-  { to: '/pricing', label: 'Pricing' },
+  { to: '/demo', label: 'Demo' },
   { to: '/blog', label: 'Blog' },
   { to: '/docs', label: 'Docs' },
   { to: '/about', label: 'About' },
@@ -53,10 +53,10 @@ export default function Navbar() {
             </NavLink>
           ))}
           <Link
-            to="/signup"
+            to="/demo"
             className="ml-2 flex min-h-11 items-center rounded-pill bg-ember px-5 text-[13.5px] font-semibold text-ember-ink transition-colors hover:bg-ember-soft"
           >
-            Start free
+            Try the demo
           </Link>
         </div>
         <button
@@ -93,11 +93,11 @@ export default function Navbar() {
             type="button"
             onClick={() => {
               setOpen(false)
-              navigate('/signup')
+              navigate('/demo')
             }}
             className="mt-1 flex min-h-11 w-full items-center justify-center rounded-sm bg-ember text-[15px] font-semibold text-ember-ink"
           >
-            Start free
+            Try the demo
           </button>
         </div>
       )}

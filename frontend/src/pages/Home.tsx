@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, FileText, FlaskConical, Layers } from 'lucide-react'
+import { ArrowRight, FileText, FlaskConical, Layers } from 'lucide-react'
 import AgenticFactory3D from '@/components/ui/agentic-factory-3d'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { CodeBlock } from '@/components/ui/CodeBlock'
 import { Reveal, useSeo } from '@/components/ui/Reveal'
 import { FAQS } from '@/data/faqs'
-import { PLANS, annualPrice } from '@/data/plans'
 
 const PROOF = [
   { num: '21/21', label: 'adversarial tests passed on the live example bot', accent: true },
@@ -81,9 +80,9 @@ export default function Home() {
             tests, including prompt injections. Yours takes one command.
           </p>
           <div className="mt-8">
-            <Link to="/signup">
+            <Link to="/demo">
               <Button size="lg">
-                Start free <ArrowRight size={18} aria-hidden />
+                Start the demo <ArrowRight size={18} aria-hidden />
               </Button>
             </Link>
           </div>
@@ -159,45 +158,42 @@ export default function Home() {
         </figure>
       </section>
 
-      {/* pricing teaser */}
-      <section aria-labelledby="pricing-teaser" className="px-6 pb-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="pricing-teaser" className="font-display text-3xl font-bold tracking-tight">
-              Free to start, honest after
-            </h2>
-            <Link to="/pricing" className="flex items-center gap-1.5 text-sm font-medium text-ember-soft hover:text-ink">
-              Full pricing <ArrowRight size={16} aria-hidden />
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {PLANS.map((p) => (
-              <div
-                key={p.id}
-                className={`surface-card p-6 ${p.recommended ? 'border-ember/60' : ''}`}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display text-lg font-semibold">{p.name}</h3>
-                  {p.recommended && <Badge tone="ember">Recommended</Badge>}
-                </div>
-                <p className="mt-3 font-mono text-2xl">
-                  {p.monthly === 0 ? 'Free' : `$${p.monthly}`}
-                  <span className="text-sm text-ink-3">/mo</span>
-                </p>
-                <ul className="mt-4 space-y-2">
-                  {p.features.slice(0, 3).map((f) => (
-                    <li key={f} className="flex gap-2.5 text-[13.5px] text-ink-2">
-                      <Check size={15} className="mt-0.5 flex-none text-ember" aria-hidden />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
+      {/* demo CTA band */}
+      <section aria-labelledby="demo-cta" className="px-6 pb-24">
+        <div className="surface-card mx-auto max-w-5xl overflow-hidden rounded-md">
+          <div className="grid items-center gap-6 p-8 sm:p-10 md:grid-cols-[1.4fr_1fr]">
+            <div>
+              <h2 id="demo-cta" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                Run the pipeline in your browser
+              </h2>
+              <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
+                Paste a business FAQ, press run, and watch all five stages work: your text parsed
+                into whole pairs, the real generated prompt streaming, and the 21-test report
+                failing then passing through the revise loop. The "Behind it" panel shows the
+                actual code at every step.
+              </p>
+              <div className="mt-6">
+                <Link to="/demo">
+                  <Button size="lg">
+                    Start the demo <ArrowRight size={18} aria-hidden />
+                  </Button>
+                </Link>
               </div>
-            ))}
+            </div>
+            <div className="code-block rounded-md p-4 font-mono text-[11.5px] leading-relaxed text-ink-3">
+              <span className="text-ember-soft">stage 1</span> ingest · 18 chunks, pairs whole
+              <br />
+              <span className="text-ember-soft">stage 2</span> design · 10 golden questions
+              <br />
+              <span className="text-ember-soft">stage 3</span> build · bot.json streaming
+              <br />
+              <span className="text-ember-soft">stage 4</span> test · 15/21, gates red
+              <br />
+              <span className="text-ember-soft">stage 4b</span> revise · 3 diagnoses
+              <br />
+              <span className="text-ember-soft">stage 5</span> deploy · <span className="text-success">21/21 green</span>
+            </div>
           </div>
-          <p className="mt-3 text-xs text-ink-3">
-            Annual billing saves 2 months ({PLANS[1].name}: ${annualPrice(PLANS[1].monthly)}/yr). Demo data.
-          </p>
         </div>
       </section>
 
@@ -234,9 +230,9 @@ export default function Home() {
             One API key, one command, and a test report you can show people.
           </p>
           <div className="mt-7 flex justify-center">
-            <Link to="/signup">
+            <Link to="/demo">
               <Button size="lg">
-                Start free <ArrowRight size={18} aria-hidden />
+                Start the demo <ArrowRight size={18} aria-hidden />
               </Button>
             </Link>
           </div>
